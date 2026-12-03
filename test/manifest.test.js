@@ -156,8 +156,11 @@ describe('icon.png', () => {
         [[0, 0], [139, 0], [0, 139], [139, 139], [70, 2]].forEach(p => assert.strictEqual(raw[p[1] * stride + 1 + p[0] * 4 + 3], 0, 'transparent ' + p));
         assert.ok(opaque > 1500, 'glyph has substance (' + opaque + ' opaque px)');
     });
-    it('is current (node tools/make_icon.js regenerates the same bytes)', () => {
-        assert.ok(iconPng().equals(png), 'run: node tools/make_icon.js');
+    // Compare decoded pixels, not PNG bytes: zlib's compressed output differs
+    // between Node/zlib versions even at the same level.
+    it('is current (node tools/make_icon.js regenerates the same pixels)', () => {
+        const pixels = buf => zlib.inflateSync(Buffer.concat(chunks(buf).filter(x => x.type === 'IDAT').map(x => x.data)));
+        assert.ok(pixels(iconPng()).equals(pixels(png)), 'run: node tools/make_icon.js');
     });
 });
 
