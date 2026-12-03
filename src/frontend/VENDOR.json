@@ -1,0 +1,20 @@
+{
+  "upstream": "pllanaio/mgu-browser",
+  "commit": "fe5398a284e701a14a2cc2e13217e3c1a5467ee3",
+  "license": "MIT, Copyright (c) 2026 Leon Pllana and contributors (see THIRD_PARTY_NOTICES.md)",
+  "files": {
+    "native_image_bridge.js": "43bab782fa8922f22e66f6bc8ffc72aa8869cc9e540be4a13d97f98bb877674f",
+    "browser_layout.js": "40afbc35f5788549cfc4e010e95dca19e7872dad2ea2a2b1e81acb4676ccd6ae",
+    "visibility_gate.js": "8eef11313ac6617b3a717d829561506ec8517c51513173c16c63dff1886b0e76",
+    "browser_shutdown.js": "8b0831932618b0b48475e0c00ad45281abaaca3fa98559d67fb237239c6ad95f",
+    "browser_vehicle_audio.js": "592a62bca3cd5d5b513eb91dd3fb78ef3b2dcc5e8d28ddcddc3c7468ad7fc0cc"
+  },
+  "sources": {
+    "native_image_bridge.js": "src/native_image_bridge.js",
+    "browser_layout.js": "src/browser_layout.js",
+    "visibility_gate.js": "src/visibility_gate.js",
+    "browser_shutdown.js": "src/browser_shutdown.js",
+    "browser_vehicle_audio.js": "src/browser_vehicle_audio.js"
+  },
+  "forked": {}
+}

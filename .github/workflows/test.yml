@@ -1,0 +1,55 @@
+name: test
+
+on:
+  push:
+    branches: ['**']
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  node:
+    name: node ${{ matrix.node }}
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        node: ['8.16.2', '22']
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node }}
+      - name: Generated native header is current
+        run: node tools/gen_paths.js --check
+      - name: Vendored files match VENDOR.json
+        run: node tools/vendor_check.js
+      - name: Tests
+        run: node test/run.js
+
+  native:
+    name: native helpers (Debian 12)
+    runs-on: ubuntu-24.04
+    container:
+      image: debian:12
+    steps:
+      - name: Install build dependencies
+        run: |
+          apt-get update
+          apt-get install --yes --no-install-recommends python3 nodejs libnode-dev gcc libc6-dev patchelf \
+            libjpeg62-turbo-dev dpkg-dev binutils ca-certificates git
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Build the runtime tool twice (deterministic archive)
+        run: |
+          useradd --create-home builder
+          chown -R builder "$GITHUB_WORKSPACE"
+          su builder -c 'set -e
+            python3 release/native_build.py --out /tmp/sysroot
+            python3 release/build.py --out /tmp/out1 --native-sysroot /tmp/sysroot
+            python3 release/build.py --out /tmp/out2 --native-sysroot /tmp/sysroot
+            cmp /tmp/out1/mgu-lampa@*.tgz /tmp/out2/mgu-lampa@*.tgz'

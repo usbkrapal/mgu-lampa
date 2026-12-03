@@ -1,0 +1,17 @@
+{
+  "name": "mgu-lampa",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Lampa (lampa.mx) on the BMW iDrive 7 centre display, with rotary control, Wi-Fi and a minimal native shell",
+  "license": "MIT",
+  "engines": {
+    "node": ">=8.16.2"
+  },
+  "scripts": {
+    "test": "node test/run.js",
+    "emu": "node dev/emu.js",
+    "fake": "node dev/fake_backend.js",
+    "kit": "python3 tools/fetch_kit.py",
+    "vendor:check": "node tools/vendor_check.js"
+  }
+}

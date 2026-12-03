@@ -1,0 +1,26 @@
+[Unit]
+Description=Lampa backend (Chromium for the Lampa app)
+RequiresMountsFor=/var/opt
+After=persistency-fs.target mgu-lampa-wifi.service
+Wants=persistency-fs.target mgu-lampa-wifi.service
+
+[Service]
+Type=simple
+ExecStart=/usr/bin/node /var/opt/mgu-lampa/current/runtime/launch.js
+Restart=always
+RestartSec=3
+KillMode=control-group
+TimeoutStopSec=20
+MemoryLimit=infinity
+CPUShares=8192
+Nice=-10
+TasksMax=infinity
+IOSchedulingClass=best-effort
+IOSchedulingPriority=0
+Environment=HOME=/var/opt/mgu-lampa/data
+UMask=0077
+StandardOutput=journal
+StandardError=journal
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,44 @@
+{
+  "id": "lampa",
+  "title": "Lampa",
+  "description": "Экспериментальная версия. Lampa (lampa.mx) на центральном экране iDrive: каталог, встроенный плеер со звуком, управление контроллером и сенсором, настройка Wi-Fi. Контент не входит в приложение: источники и плагины не установлены.",
+  "version": "0.1.0",
+  "vendor": "custom",
+  "loggingId": "OALM",
+  "maxDiskUsage": 33554432,
+  "cpuLimit": 60,
+  "memoryKB": 196608,
+  "iconGlyph": "TV",
+  "mguHmi": ["ID7"],
+  "signals": {
+    "org.genivi.am.commandinterface.CommandControl": {
+      "_optional": "Vehicle speaker output",
+      "_instances": "1",
+      "_methods": ["connect", "disconnect", "getListMainConnections", "getListMainSources"]
+    },
+    "org.genivi.am.routinginterface.RoutingControlObserver": {
+      "_optional": "Vehicle speaker output",
+      "_instances": "1",
+      "_methods": ["hookSourceAvailablityStatusChange"]
+    },
+    "de.bmw.infotainment.vehicle.Vehicle2": {
+      "statusCarSpeed2": "rs",
+      "_instances": "1"
+    }
+  },
+  "screens": [
+    {
+      "name": "MAIN",
+      "kind": "canvas",
+      "title": " ",
+      "bar": false,
+      "buttons": [
+        ["BTN_HOME", "Меню"],
+        ["BTN_BACK", "Назад"],
+        ["BTN_STOP", "Закрыть"]
+      ]
+    }
+  ],
+  "settings": [],
+  "config": {}
+}

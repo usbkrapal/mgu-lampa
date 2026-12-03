@@ -1,0 +1,11 @@
+oap-sdk/
+.kit/
+.dev/
+dist/
+out/
+*.tgz
+*.mgu
+node_modules/
+__pycache__/
+*.pyc
+.DS_Store

@@ -1,0 +1,18 @@
+{
+  "upstream": "pllanaio/mgu-browser",
+  "commit": "fe5398a284e701a14a2cc2e13217e3c1a5467ee3",
+  "license": "MIT, Copyright (c) 2026 Leon Pllana and contributors (see THIRD_PARTY_NOTICES.md)",
+  "files": {
+    "audio_bridge.c": "86d84db1ba542c284023bc1db44e12f61537fa1d10af5dab6d2f19d77e82f498",
+    "backend_launch.c": "57b9da68496ba3eea68fe0b77f05b652628dd451e33bfbb8ef663edc50dacb67",
+    "browser_launch.c": "ddf4c9d8839586d63a7aab47ce9deb183fb807f9016bc30f8e72e3f5e7391143",
+    "jpeg_frame.c": "a32bc9b7d8080708418e7c7fdb7eeb8955f84ccd76833de6513beca03d8fdd61",
+    "peer_uid.c": "bc32019bc92632d2938da3dbb7d3f9991460f6c6ed42258604ddcedfd016d239"
+  },
+  "forked": {
+    "backend_launch.c": "paths/UID from generated paths.h (identity.json); fixed environment allow-list (clearenv), engine root and server.js validation, fd cleanup, regain-privilege check; service gid kept as a supplementary group so the Wi-Fi broker socket stays reachable with car audio"
+  },
+  "generated": {
+    "paths.h": "node tools/gen_paths.js"
+  }
+}

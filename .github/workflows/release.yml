@@ -1,0 +1,89 @@
+name: release
+
+# Publishes only when a maintainer pushes a v<version> tag. Nothing in the
+# build itself tags or pushes.
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-mgu-lampa
+  cancel-in-progress: false
+
+jobs:
+  # Builds, tests and prepares the release with a read-only token. Nothing run
+  # here (tests, build scripts) can reach the write token of the publish job.
+  build:
+    if: github.repository == 'usbkrapal/mgu-lampa'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    permissions:
+      contents: read
+    outputs:
+      version: ${{ steps.version.outputs.version }}
+    container:
+      image: debian:12
+    steps:
+      - name: Install build dependencies
+        run: |
+          apt-get update
+          apt-get install --yes --no-install-recommends python3 nodejs libnode-dev gcc libc6-dev patchelf \
+            libjpeg62-turbo-dev dpkg-dev binutils ca-certificates git
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Tag matches package.json version
+        id: version
+        run: |
+          version=$(node -p "require('./package.json').version")
+          test "$GITHUB_REF_NAME" = "v$version"
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+      - name: Test and build runtime tool and app as an unprivileged user
+        run: |
+          useradd --create-home builder
+          mkdir -p "$RUNNER_TEMP/out"
+          chown -R builder "$GITHUB_WORKSPACE" "$RUNNER_TEMP/out"
+          su builder -c "set -e
+            umask 022
+            node tools/gen_paths.js --check
+            node tools/vendor_check.js
+            node test/run.js
+            python3 release/native_build.py --out /tmp/sysroot
+            python3 release/build.py --out '$RUNNER_TEMP/out' --native-sysroot /tmp/sysroot
+            if [ -f tools/build_store.py ]; then
+              mkdir /tmp/app
+              MGU_OUT=/tmp/app python3 tools/build_store.py --app lampa --version '${{ steps.version.outputs.version }}' --source apps/lampa --release-package
+              cp /tmp/app/lampa@*.tgz '$RUNNER_TEMP/out/'
+            fi
+            python3 release/publish.py prepare --out '$RUNNER_TEMP/out' --version '${{ steps.version.outputs.version }}' --commit '$GITHUB_SHA'"
+      - name: Keep the built packages
+        uses: actions/upload-artifact@v4
+        with:
+          name: release-${{ steps.version.outputs.version }}
+          path: ${{ runner.temp }}/out
+          if-no-files-found: error
+
+  # Publishes with the write token. It runs only the publisher from a fresh
+  # checkout of the tagged commit; the built files come in as data, and
+  # publish.py verifies them against the prepared record before uploading.
+  publish:
+    needs: build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          name: release-${{ needs.build.outputs.version }}
+          path: ${{ runner.temp }}/out
+      - name: Publish immutable assets, then switch the Store catalog
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 -I release/publish.py publish --out "$RUNNER_TEMP/out" --tag "$GITHUB_REF_NAME"
