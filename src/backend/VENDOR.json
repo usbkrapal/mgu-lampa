@@ -75,8 +75,8 @@
     "wifi_control.js": "src/wifi_control.js"
   },
   "forked": {
-    "server.js": "Lampa backend: paths/identity from identity.json, no remote_control, reduced op set + wifiForget/capabilities, Lampa-only URL allow-list (DECISIONS #9), forwards lampa events, testable createBackend()",
-    "browser_session.js": "Lampa bootstrap: merges the lampa_inject mixin and offers CDP events to lampaEvent() first (ARCHITECTURE §4.5); BackForwardCache disabled (memory)",
+    "server.js": "Lampa backend: paths/identity from identity.json, no remote_control, reduced op set + touch/wifiForget/capabilities, Lampa-only URL allow-list (DECISIONS #9), forwards lampa events, testable createBackend()",
+    "browser_session.js": "Lampa bootstrap: merges the lampa_inject mixin and offers CDP events to lampaEvent() first (ARCHITECTURE §4.5); BackForwardCache disabled (memory); touch(): finger drags as CDP touch events (Lampa scrolls 1:1 on touchmove)",
     "browser_pages.js": "Lampa bootstrap: _initializeTabSession calls installLampa() after installVideoFit (ARCHITECTURE §4.5); emitTabs exposes popup so the frontend can close popup tabs",
     "wifi_control.js": "Broker socket from identity.json (/run/mgu-lampa-wifi/control.sock), ops forget/capabilities, English errors, injectable socket path"
   },

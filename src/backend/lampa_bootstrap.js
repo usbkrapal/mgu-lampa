@@ -148,6 +148,26 @@ function lampaBootstrap(CFG) {
         for (k in CFG.defaults) if (own(CFG.defaults, k) && ls.getItem(k) === null) ls.setItem(k, CFG.defaults[k]);
     } catch (e) { send({ type: 'storage-error' }); }
 
+    // Touch drags are real touch events, and Lampa (TV layout) moves its rows itself
+    // on touchmove. Chromium must not pan natively as well: an overscroll at a row's
+    // start became its swipe-back gesture (history back -> Lampa's exit dialog under
+    // the finger -> about:blank). preventDefault() on touchmove stops native panning
+    // and overscroll; Lampa's own touch handlers still get every event. The style is
+    // a second guard; the parser drops nodes added before <html>, so it is re-added
+    // when the document is ready and when Lampa has booted.
+    try { w.addEventListener('touchmove', function (e) { if (e && e.cancelable) e.preventDefault(); }, { passive: false, capture: true }); } catch (e) {}
+    function noSwipe() {
+        try {
+            if (d.getElementById('mgu-lampa-noswipe')) return;
+            var nob = d.createElement('style');
+            nob.id = 'mgu-lampa-noswipe';
+            nob.textContent = 'html,body{overscroll-behavior:none!important;touch-action:none!important}';
+            (d.head || d.documentElement).appendChild(nob);
+        } catch (e) {}
+    }
+    noSwipe();
+    try { d.addEventListener('DOMContentLoaded', noSwipe); } catch (e) {}
+
     var started = Date.now(), hooked = false, timedOut = false;
     var poll = setInterval(function () {
         var L = w.Lampa;
@@ -234,6 +254,7 @@ function lampaBootstrap(CFG) {
         }
         try { L.Controller.listener.follow('toggle', reportController); } catch (e) {}
         reportController();
+        noSwipe();
         watchCodecs();
         scale();
         try { w.addEventListener('resize', scale); } catch (e) {}

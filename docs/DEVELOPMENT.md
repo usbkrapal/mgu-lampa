@@ -155,6 +155,16 @@ node tools/preview_shell.js [фильтр]     # PNG всех экранов и 
   Lampa bootstrap перехватывает «назад» и присылает `root-back` → меню приложения.
 - Chromium работает, только пока экран `MAIN` виден и в фокусе (пульс `state` каждые 300 мс);
   при возвращении — `start(server, {restore:true})`.
+- Касание (`touch_bridge.js`): короткое касание — клик мышью в точке отпускания. Сдвиг больше
+  12 px — свайп: он уходит в Chromium настоящими touch‑событиями (`client.touch` → операция
+  бэкенда `touch` → `Input.dispatchTouchEvent`), с фиксацией оси по первому движению. В
+  ТВ‑раскладке Lampa сама двигает ряды по `touchmove` (lampa-source `interaction/scroll.js`).
+  Колесо мыши для этого не годится: Lampa делает не больше одного шага 150 px за 200 мс, с
+  анимацией. Очередь в клиенте держит порядок start → move → end, в полёте одно событие,
+  промежуточные движения сливаются в последнюю позицию. Бутстрап отменяет нативную прокрутку
+  Chromium (`touchmove` → `preventDefault`, `overscroll-behavior/touch-action: none`), иначе
+  свайп вправо в начале ряда становился жестом «назад» и уводил на `about:blank`. Старый
+  бэкенд без операции `touch` получает свайпы колесом, как раньше (`caps.ops`).
 - Всплывающие окна закрываются сразу; уход на чужой сайт показывает плашку «Вернуться в Lampa».
 - Видео в движении (`parked.js` + `drive_gate.js`, порог 3 км/ч, неизвестная скорость > 5 с =
   движение): «Пауза» — пауза и закрытая картинка; «Только звук» — картинка закрыта, звук идёт;
@@ -167,10 +177,10 @@ node tools/preview_shell.js [фильтр]     # PNG всех экранов и 
 
 ```sh
 mkdir -p /tmp/out && MGU_OUT=/tmp/out python3 tools/build_store.py \
-    --app lampa --version 0.1.0 --source apps/lampa --release-package
+    --app lampa --version 0.1.1 --source apps/lampa --release-package
 ```
 
-Результат `lampa@0.1.0.tgz` детерминирован (две сборки дают одинаковый SHA-256). Без сети
+Результат `lampa@0.1.1.tgz` детерминирован (две сборки дают одинаковый SHA-256). Без сети
 можно указать `MGU_KIT_ARCHIVE=<архив kit>` или (только для разработки) `--kit-dir .kit`.
 Инструмент `mgu-lampa` собирается `release/build.py` на Debian 12 (см. `release/README.md`);
 публикация — только через `.github/workflows/release.yml` после тега `v*`.

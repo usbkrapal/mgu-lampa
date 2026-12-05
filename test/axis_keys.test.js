@@ -94,6 +94,33 @@ describe('touch bridge', () => {
         assert.strictEqual(t.calls[0][1], 40);
         assert.deepStrictEqual(t.calls[0][2], { x: 640, y: 240, deltaX: 0 });
     });
+    it('with touch(): a drag becomes touch start/moves/end at CSS px, no wheel, no tap', () => {
+        const t = setup({ touch: (p, x, y) => t.calls.push(['touch', p, x, y]) });
+        t.display._touch(1, 800, 300); t.display._touch(2, 805, 302);
+        assert.deepStrictEqual(t.calls, [], 'below 12 px nothing is sent');
+        t.display._touch(2, 700, 304); t.display._touch(2, 600, 290); t.display._touch(3, 600, 290);
+        assert.deepStrictEqual(t.calls, [
+            ['touch', 'start', 640, 240], ['touch', 'move', 560, 240], ['touch', 'move', 480, 240], ['touch', 'end', undefined, undefined]]);
+    });
+    it('touch drags lock to the axis the finger started on', () => {
+        const t = setup({ touch: (p, x, y) => t.calls.push(['touch', p, x, y]) });
+        t.display._touch(1, 800, 300); t.display._touch(2, 790, 250); t.display._touch(2, 830, 150); t.display._touch(3, 830, 150);
+        assert.deepStrictEqual(t.calls.map(c => [c[1], c[2], c[3]]), [['start', 640, 240], ['move', 640, 200], ['move', 640, 120], ['end', undefined, undefined]]);
+    });
+    it('drag() false keeps the wheel fallback (older backend without the touch op)', () => {
+        const t = setup({ drag: () => false, touch: (p, x, y) => t.calls.push(['touch', p, x, y]) });
+        t.display._touch(1, 800, 300); t.display._touch(2, 800, 250); t.display._touch(3, 800, 250);
+        assert.deepStrictEqual(t.calls.map(c => c[0]), ['scroll']);
+    });
+    it('a touch drag that is aborted (page changed, reset, new finger) is cancelled', () => {
+        const t = setup({ touch: (p, x, y) => t.calls.push(['touch', p]) });
+        t.display._touch(1, 800, 300); t.display._touch(2, 800, 200); t.setToken('b'); t.display._touch(2, 800, 150); t.display._touch(3, 800, 150);
+        assert.deepStrictEqual(t.calls.map(c => c[1]), ['start', 'move', 'cancel']);
+        t.setToken('a'); t.calls.length = 0;
+        t.display._touch(1, 800, 300); t.display._touch(2, 800, 200); t.bridge.reset();
+        t.display._touch(1, 800, 300); t.display._touch(2, 800, 200); t.display._touch(1, 800, 300);
+        assert.deepStrictEqual(t.calls.map(c => c[1]), ['start', 'move', 'cancel', 'start', 'move', 'cancel']);
+    });
     it('shell targets, inactive mode and a changed page go to the kit / abort', () => {
         const t = setup();
         t.display._touch(1, 1450, 520); t.display._touch(3, 1450, 520);

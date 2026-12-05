@@ -247,6 +247,39 @@ describe('lampa_bootstrap zoom (Lampa resizes its em base with innerWidth)', () 
         p.win.Lampa = fakeLampa({ controller: 'content', depth: 1, backs: 0 }); p.win.appready = true;
         return { p: p, style: () => nodes['mgu-lampa-scale'] || null };
     }
+    it('blocks the swipe-back gesture before Lampa boots (overscroll-behavior: none)', () => {
+        const t = domPage(1, 1280);
+        t.p.win.appready = false;
+        t.p.run();
+        const st = t.p.win.document.getElementById('mgu-lampa-noswipe');
+        assert.ok(st, 'style present at document start');
+        assert.strictEqual(st.textContent, 'html,body{overscroll-behavior:none!important;touch-action:none!important}');
+    });
+    it('cancels native panning on touchmove (non-passive capture listener), Lampa still gets the event', () => {
+        const t = domPage(1, 1280);
+        const seen = [];
+        t.p.win.addEventListener = (type, fn, opts) => seen.push([type, fn, opts]);
+        t.p.run();
+        const tm = seen.filter(x => x[0] === 'touchmove');
+        assert.strictEqual(tm.length, 1);
+        assert.strictEqual(tm[0][2].passive, false);
+        assert.strictEqual(tm[0][2].capture, true);
+        let prevented = 0;
+        tm[0][1]({ cancelable: true, preventDefault: () => prevented++ });
+        tm[0][1]({ cancelable: false, preventDefault: () => prevented++ });
+        assert.strictEqual(prevented, 1);
+    });
+    it('re-adds the guard style after the parser dropped it (DOMContentLoaded / Lampa boot)', () => {
+        const t = domPage(1, 1280);
+        const docListeners = {};
+        t.p.win.document.addEventListener = (type, fn) => { (docListeners[type] = docListeners[type] || []).push(fn); };
+        t.p.run();
+        const st = t.p.win.document.getElementById('mgu-lampa-noswipe');
+        st.parentNode.removeChild(st);
+        assert.strictEqual(t.p.win.document.getElementById('mgu-lampa-noswipe'), null);
+        docListeners.DOMContentLoaded.forEach(fn => fn());
+        assert.ok(t.p.win.document.getElementById('mgu-lampa-noswipe'));
+    });
     it('at 100 % nothing is overridden', () => {
         const t = domPage(1, 1280);
         t.p.run(); t.p.advance(250);

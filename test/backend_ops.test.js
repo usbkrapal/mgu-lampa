@@ -10,7 +10,7 @@ const Server = require('../src/backend/server');
 const Wifi = require('../src/backend/wifi_control');
 
 const APP_UID = 13001;
-const KEPT = ['network', 'start', 'navigate', 'tap', 'hover', 'drag', 'key', 'text', 'scroll', 'back', 'reload', 'stopLoading', 'resize',
+const KEPT = ['network', 'start', 'navigate', 'tap', 'hover', 'drag', 'key', 'text', 'scroll', 'touch', 'back', 'reload', 'stopLoading', 'resize',
     'closeTab', 'mediaAction', 'mediaCapabilities', 'audioStatus', 'audioRoute', 'audioTest', 'clearBrowserData', 'locale', 'dialogState',
     'dialogReply', 'wifiStatus', 'wifiScan', 'wifiConnect', 'wifiReconnect', 'stop'];
 const REMOVED = ['newTab', 'selectTab', 'clearTab', 'pageFocus', 'pagePress', 'pageLeave', 'mediaFocus', 'mediaPress', 'vaultUnlock', 'vaultList',
@@ -28,7 +28,7 @@ class FakeBrowser extends EventEmitter {
     constructor(gate) {
         super();
         this.gate = gate; this.calls = []; this.child = null; this.closing = Promise.resolve();
-        const methods = ['start', 'navigate', 'tap', 'hover', 'drag', 'key', 'text', 'scroll', 'back', 'reload', 'stopLoading', 'resize', 'closeTab',
+        const methods = ['start', 'navigate', 'tap', 'hover', 'drag', 'key', 'text', 'scroll', 'touch', 'back', 'reload', 'stopLoading', 'resize', 'closeTab',
             'mediaAction', 'mediaCapabilities', 'audioStatus', 'audioRoute', 'audioTest', 'clearBrowserData', 'setLocale', 'dialogState', 'dialogReply',
             'stop', 'permissionAnswer', 'authReply', 'cancelFileChooser', 'destroy',
             // present on the real BrowserSession, must stay unreachable
@@ -157,6 +157,7 @@ describe('backend connection and ops', () => {
             ['key', { key: 'Escape', modifiers: { alt: true } }, ['key', 'Escape', { alt: true }]],
             ['text', { text: 'abc' }, ['text', 'abc', undefined]],
             ['scroll', { delta: 120, options: { x: 5 } }, ['scroll', 120, { x: 5 }]],
+            ['touch', { phase: 'move', x: 5, y: 6 }, ['touch', 'move', 5, 6]],
             ['back', {}, ['back']], ['reload', {}, ['reload']], ['stopLoading', {}, ['stopLoading']],
             ['resize', { width: 1280, height: 480, zoom: 100 }, ['resize', 1280, 480, 100]],
             ['closeTab', { tabId: 'tab-2' }, ['closeTab', 'tab-2']],

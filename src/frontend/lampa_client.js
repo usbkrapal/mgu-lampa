@@ -143,7 +143,41 @@ class LampaClient extends EventEmitter {
         const t = Date.now();
         if (this.channel && t - (this.lastKeyframe || 0) > 500) { this.lastKeyframe = t; this.channel.json({ op: 'keyframe' }); }
     }
-    cancelInput() { this.scrollPending = null; this.emit('cancel'); }
+    cancelInput() {
+        this.scrollPending = null;
+        // A finger still on the page keeps its gesture: drop the queued moves and
+        // close it, so the page never sees a touch that does not end.
+        if (this.touchQueue && this.touchQueue.length) this.touchQueue = this.touchQueue.filter(j => j.phase !== 'move');
+        this.emit('cancel');
+    }
+    // Finger drag as touch events (backend op 'touch'): start, moves, end/cancel.
+    // Order is kept and one event is in flight at a time; queued moves are merged
+    // so the page always gets the latest finger position, never a backlog.
+    touch(phase, x, y) {
+        if (['start', 'move', 'end', 'cancel'].indexOf(phase) < 0) return Promise.resolve();
+        if ((phase === 'start' || phase === 'move') && !(isFinite(x) && isFinite(y))) return Promise.resolve();
+        const q = this.touchQueue || (this.touchQueue = []);
+        const job = { phase: phase, x: Math.round(x * 10) / 10, y: Math.round(y * 10) / 10, channel: this.channel, generation: this.generation };
+        if (phase === 'start') this.touchGesture = (this.touchGesture || 0) + 1;
+        job.gesture = this.touchGesture || 0;
+        const last = q[q.length - 1];
+        if (phase === 'move' && last && last.phase === 'move' && last.gesture === job.gesture) q[q.length - 1] = job;
+        else q.push(job);
+        if (this.touching) return this.touching;
+        const run = async () => {
+            while (q.length) {
+                const j = q.shift();
+                const valid = j.channel === this.channel && j.generation === this.generation && this.allowed() && j.gesture !== this.touchDead;
+                if (!valid) { if (j.phase === 'start') this.touchDead = j.gesture; continue; }
+                const args = j.phase === 'end' || j.phase === 'cancel' ? { phase: j.phase } : { phase: j.phase, x: j.x, y: j.y };
+                try { await this.request('touch', args); }
+                catch (error) { if (j.phase === 'start') this.touchDead = j.gesture; }
+            }
+        };
+        const work = this.touching = run().then(() => { if (this.touching === work) this.touching = null; },
+            () => { if (this.touching === work) this.touching = null; });
+        return work;
+    }
     // Touch drags produce many small moves; send one wheel event at a time and merge the rest.
     scroll(delta, options) {
         if (!isFinite(delta)) return Promise.resolve();

@@ -46,6 +46,7 @@ describe('lampa_client: protocol', () => {
                     received.push(m);
                     if (m.op === 'capabilities') peer.json({ id: m.id, result: { forget: true, version: '0.1.0' } });
                     else if (m.op === 'key' || m.op === 'wifiForget') peer.json({ id: m.id, result: { ok: true } });
+                    else if (m.op === 'touch') setTimeout(() => peer.json({ id: m.id, result: {} }), 30);
                     else if (m.op === 'wifiConnect') peer.json({ id: m.id, error: 'authentication failed' });
                 });
                 peer.json({ event: 'ready' });
@@ -93,6 +94,18 @@ describe('lampa_client: protocol', () => {
         peer.send(2, band(g, 32, 16, 4, 2, 3));
         await delay(60);
         assert.strictEqual(received.filter(m => m.op === 'keyframe').length - before, 2);
+    });
+    it('touch(): keeps start/move/end order, one in flight, queued moves merge to the latest point', async () => {
+        const before = received.length;
+        const work = client.touch('start', 640, 240);
+        for (let i = 1; i <= 10; i++) client.touch('move', 640 - i * 10, 240);
+        client.touch('end');
+        await work;
+        const sent = received.slice(before).filter(m => m.op === 'touch').map(m => [m.phase, m.x]);
+        assert.deepStrictEqual(sent, [['start', 640], ['move', 540], ['end', undefined]]);
+        client.touch('nonsense'); client.touch('move', NaN, 1);
+        await new Promise(r => setTimeout(r, 60));
+        assert.strictEqual(received.slice(before).filter(m => m.op === 'touch').length, 3);
     });
     it('request(): key, capabilities, wifiForget; errors reject; the password is not kept', async () => {
         await client.key('ArrowDown');

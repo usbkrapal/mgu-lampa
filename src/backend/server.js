@@ -13,7 +13,7 @@ const Local = require('./lampa_identity');
 const Channel = Local.requireShared('ipc_protocol');
 const URLPolicy = require('./url_policy');
 
-const OPS = ['network', 'start', 'navigate', 'tap', 'hover', 'drag', 'key', 'text', 'scroll', 'back', 'reload', 'stopLoading',
+const OPS = ['network', 'start', 'navigate', 'tap', 'hover', 'drag', 'key', 'text', 'scroll', 'touch', 'back', 'reload', 'stopLoading',
     'resize', 'closeTab', 'mediaAction', 'mediaCapabilities', 'audioStatus', 'audioRoute', 'audioTest', 'clearBrowserData',
     'locale', 'dialogState', 'dialogReply', 'wifiStatus', 'wifiScan', 'wifiConnect', 'wifiReconnect', 'wifiForget',
     'capabilities', 'stop'];
@@ -118,6 +118,7 @@ function createBackend(options) {
             case 'key': return browser.key(String(message.key).slice(0, 30), message.modifiers || message.shift === true);
             case 'text': return browser.text(message.text, message.options);
             case 'scroll': return browser.scroll(message.delta, message.options);
+            case 'touch': return browser.touch(String(message.phase), message.x, message.y);
             case 'back': return browser.back();
             case 'reload': return browser.reload();
             case 'stopLoading': return browser.stopLoading();

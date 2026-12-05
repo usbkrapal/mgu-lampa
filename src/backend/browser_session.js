@@ -62,6 +62,9 @@ class BrowserSession extends EventEmitter {
             // Discrete wheel steps: smooth scrolling produced dozens of
             // intermediate frames per gesture that the screencast cannot keep up with.
             '--disable-smooth-scrolling',
+            // Lampa (fork): drags arrive as touch events; no swipe-to-go-back
+            // gesture (a row swiped right at its start left Lampa for about:blank).
+            '--overscroll-history-navigation=0',
             // Lampa (fork): no back-forward cache. Lampa is one document, so it gains
             // nothing; after a trip to YouTube and back the cached renderers doubled
             // the memory (PSS 2.0 -> 3.2 GB over 20 navigations in the engine test).
@@ -250,6 +253,17 @@ class BrowserSession extends EventEmitter {
         const p=InputEvents.point(o.x===undefined?this.viewport.width/2:o.x,o.y===undefined?this.viewport.height/2:o.y,this.viewport);
         return context.send('Input.dispatchMouseEvent',Object.assign({type:'mouseWheel',deltaX:Math.max(-1000,Math.min(1000,dx)),deltaY:Math.max(-1000,Math.min(1000,delta)),modifiers:InputEvents.modifiers(o.modifiers)},p));
     });}
+    // Lampa (fork): finger drags as real touch events. Lampa's Scroll follows
+    // touchmove 1:1, while a wheel event moves at most one 150 px animated step
+    // per 200 ms (lampa-source src/interaction/scroll.js), which felt sluggish.
+    touch(phase,x,y){
+        const type={start:'touchStart',move:'touchMove',end:'touchEnd',cancel:'touchCancel'}[phase];
+        if(!type)return Promise.reject(new Error('Ungueltige Beruehrung'));
+        return this.inputTask(context=>{
+            const points=type==='touchEnd'||type==='touchCancel'?[]:[Object.assign(InputEvents.point(x,y,this.viewport),{id:0,radiusX:6,radiusY:6,force:1})];
+            return context.send('Input.dispatchTouchEvent',{type:type,touchPoints:points});
+        });
+    }
     async back() {
         return this.moveHistory(-1);
     }

@@ -34,7 +34,7 @@ describe('mgu-repo.json', () => {
     });
     it('requires the runtime tool, the shared engine and the Store platform (§7.1)', () => {
         assert.deepStrictEqual(repo.apps.requires, {
-            'mgu-lampa': '0.1.0',
+            'mgu-lampa': pkg.version,
             'mgu-browser-engine': '0.1.0',
             'mgu-uplink': '0.7.3',
             'mgu-render': '0.6.11',

@@ -27,9 +27,15 @@
    первой установки).
 4. Откройте «Lampa». Если нет интернета — зайдите в «Wi‑Fi».
 
-Версия 0.1.0 — **экспериментальная**: на машине ещё не проверены звук через динамики,
-реальный Chromium на ГУ и Wi‑Fi через `mgu-uplink`. Версии и состояние звука видны в
+Версия 0.1.1 — **экспериментальная**. В машине проверены: подключение к Wi‑Fi и открытие
+lampa.mx. Звук через динамики ещё не проверен. Версии и состояние звука видны в
 «Настройки → О приложении».
+
+**Что нового в 0.1.1.** Прокрутка пальцем стала плавной: ряды и страницы двигаются за пальцем
+1:1 и останавливаются вместе с ним. Раньше свайп превращался в «колесо мыши», а Lampa
+обрабатывает колесо не чаще раза в 200 мс одним шагом с анимацией, поэтому всё двигалось
+рывками и с задержкой, а вертикальный свайп в правой половине экрана не работал вовсе.
+Свайп вправо в начале ряда больше не выводит из Lampa.
 
 ## Известные ограничения
 
@@ -96,8 +102,10 @@ pause / audio only / allow; allow is meant for passengers only).
 3. Accept the head-unit reboot request (needed once after the first install).
 4. Open Lampa → Wi‑Fi if you are offline.
 
-Version 0.1.0 is **experimental**: speaker audio, Chromium on the head unit and Wi‑Fi via
-`mgu-uplink` are not yet verified in a car. Settings → About shows versions and audio state.
+Version 0.1.1 is **experimental**: Wi‑Fi and lampa.mx are verified in a car; speaker audio is
+not yet. 0.1.1 makes finger scrolling smooth: drags are sent as touch events, so Lampa moves rows
+and pages 1:1 with the finger (before, they were wheel steps, which Lampa throttles to one
+animated step per 200 ms), and a right swipe at a row's start no longer leaves Lampa. Settings → About shows versions and audio state.
 
 ### Known limitations
 

@@ -571,6 +571,9 @@ function start(ctx, deps) {
         token: () => currentURL + '|' + client.generation,
         tap: (x, y) => client.tap(x, y),
         scroll: (dy, o) => client.scroll(dy, o),
+        // Drags go to Lampa as touch events when the backend has the 'touch' op (0.1.1+).
+        drag: () => !!(caps && Array.isArray(caps.ops) && caps.ops.indexOf('touch') >= 0),
+        touch: (phase, x, y) => client.touch(phase, x, y),
         onTouch: () => keys.cancel()
     });
     if (ctx.onScroll) ctx.onScroll(() => false);

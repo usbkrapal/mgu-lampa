@@ -525,13 +525,22 @@ class FakeBackend extends EventEmitter {
     requireChild() { this.requireAllowed(); if (!this.child) throw new Error('Lampa is not running'); }
     op(m) {
         switch (m.op) {
-            case 'capabilities': return { forget: this.wifi.forgetSupported, version: VERSION + '-fake', engine: 'fake', fake: true };
+            case 'capabilities': return { forget: this.wifi.forgetSupported, version: VERSION + '-fake', engine: 'fake', fake: true, ops: ['touch'] };
             case 'network': return this.wifi.probe();
             case 'start': return this.startPage(m.url, m.options || {});
             case 'navigate': this.requireChild(); this.checkUrl(m.url); this.url = String(m.url); this.lampa.reset(); this.navigated(this.url); this.boot(); return {};
             case 'key': this.requireChild(); this.lampa.key(String(m.key).slice(0, 30)); return {};
             case 'tap': this.requireChild(); this.lampa.tap(Number(m.x) || 0, Number(m.y) || 0); return {};
             case 'scroll': this.requireChild(); this.lampa.scroll(Number(m.delta) || 0); return {};
+            case 'touch': {
+                // Finger drag: one grid row per 80 px of vertical travel.
+                this.requireChild();
+                const y = Number(m.y) || 0;
+                if (m.phase === 'start') this.touchY = y;
+                else if (m.phase === 'move' && this.touchY !== undefined) { const d = this.touchY - y; if (Math.abs(d) >= 80) { this.lampa.scroll(d); this.touchY = y; } }
+                else this.touchY = undefined;
+                return {};
+            }
             case 'hover': case 'drag': case 'text': case 'stopLoading': this.requireChild(); return {};
             case 'back': this.requireChild(); this.lampa.back(false); return {};
             case 'reload': this.requireChild(); this.lampa.reset(); this.boot(); return {};
